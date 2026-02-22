@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events | TechNova 2026</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">TECHNOVA '26</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="events.html">Events</a></li>
+                    <li class="nav-item"><a class="nav-link" href="schedule.html">Schedule</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gallery.html">Gallery</a></li>
+                    <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+                    <li class="nav-item ms-lg-3">
+                        <a class="btn btn-primary" href="register.html">Register Now</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 mt-5">
+        <h1 class="text-center fw-bold mb-5">Upcoming Events</h1>
+        
+        <!-- Filter Buttons (Optional) -->
+        <div class="text-center mb-5">
+            <button class="btn btn-outline-primary active me-2" onclick="filterEvents('all')">All</button>
+            <button class="btn btn-outline-primary me-2" onclick="filterEvents('Technical')">Technical</button>
+            <button class="btn btn-outline-primary me-2" onclick="filterEvents('Cultural')">Cultural</button>
+            <button class="btn btn-outline-primary" onclick="filterEvents('Gaming')">Gaming</button>
+        </div>
+
+        <div class="row g-4" id="events-container">
+            <!-- Events will be loaded here dynamically -->
+            <div class="col-12 text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadEvents);
+
+        async function loadEvents() {
+            try {
+                const res = await fetch('/api/v1/events');
+                const data = await res.json();
+
+                const container = document.getElementById('events-container');
+                container.innerHTML = '';
+
+                if (data.success && data.data.length > 0) {
+                    data.data.forEach(event => {
+                        const date = new Date(event.date).toLocaleDateString('en-US', {
+                            weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                        });
+
+                        const card = `
+                            <div class="col-md-4 event-item" data-category="${event.category}">
+                                <div class="card h-100 shadow-sm border-0 event-card">
+                                    <div class="card-header bg-white border-0 pt-4 px-4">
+                                        <span class="badge bg-primary mb-2">${event.category}</span>
+                                        <h4 class="card-title fw-bold">${event.title}</h4>
+                                    </div>
+                                    <div class="card-body px-4">
+                                        <p class="card-text text-muted small">${event.description.substring(0, 100)}...</p>
+                                        <ul class="list-unstyled mt-3 small">
+                                            <li class="mb-2"><i class="fas fa-calendar-alt text-primary me-2"></i> ${date}</li>
+                                            <li class="mb-2"><i class="fas fa-map-marker-alt text-primary me-2"></i> ${event.venue}</li>
+                                            <li class="mb-2"><i class="fas fa-tag text-primary me-2"></i> $${event.fee}</li>
+                                        </ul>
+                                    </div>
+                                    <div class="card-footer bg-white border-0 pb-4 px-4">
+                                        <a href="register.html?event=${event._id}" class="btn btn-outline-primary w-100">Register Now</a>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        container.innerHTML += card;
+                    });
+                } else {
+                    container.innerHTML = '<p class="text-center text-muted">No events found.</p>';
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('events-container').innerHTML = '<p class="text-danger text-center">Error loading events.</p>';
+            }
+        }
+
+        function filterEvents(category) {
+            const items = document.querySelectorAll('.event-item');
+            const buttons = document.querySelectorAll('button[onclick^="filterEvents"]');
+            
+            // Toggle active class
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            items.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
+</body>
+</html>
